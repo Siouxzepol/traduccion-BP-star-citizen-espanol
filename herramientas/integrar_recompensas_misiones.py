@@ -59,6 +59,25 @@ def title_reward_tags(contracts: list[dict]) -> list[str]:
     return tags
 
 
+def usable_title_key(value: object) -> str:
+    """Return a localization key only when the game publishes a usable title."""
+    title = str(value or "").strip()
+    if title in PLACEHOLDER_TOKENS:
+        return ""
+    normalized = title.lstrip("@").strip()
+    if normalized in {"LOC_PLACEHOLDER", "LOC_UNINITIALIZED"}:
+        return ""
+    return normalized
+
+
+def usable_localized_text(value: object) -> str:
+    """Discard CIG placeholder strings before exposing them to players."""
+    text = str(value or "").strip()
+    if not text or "PLACEHOLDER" in text.upper() or "UNINITIALIZED" in text.upper():
+        return ""
+    return text
+
+
 def reward_signature(contract: dict) -> tuple:
     reputation = tuple(sorted(
         (r.get("faccion_loc_id"), r.get("cantidad"), r.get("ambito_loc_id"))
@@ -105,7 +124,11 @@ def reward_text(
             faction = reward.get("faccion") or reward.get("faccion_ingles") or "facción"
             amount = reward.get("cantidad")
             scope_key = (reward.get("ambito_loc_id") or "").lstrip("@")
-            scope = strings.get(scope_key) or reward.get("ambito_ingles") or "Reputación"
+            scope = (
+                usable_localized_text(strings.get(scope_key))
+                or usable_localized_text(reward.get("ambito_ingles"))
+                or "Reputación"
+            )
             identity = (faction, scope_key, amount)
             if amount is not None and identity not in seen_reputation:
                 parts.append(f"+{amount} {scope} con {faction}")
@@ -239,9 +262,9 @@ def main() -> int:
 
     groups: dict[str, list[dict]] = defaultdict(list)
     for contract in contracts:
-        title = contract.get("titulo_loc_id")
-        if title and title != "@LOC_UNINITIALIZED":
-            groups[title.lstrip("@").strip()].append(contract)
+        title_key = usable_title_key(contract.get("titulo_loc_id"))
+        if title_key:
+            groups[title_key].append(contract)
 
     original_bytes = ini_path.read_bytes()
     has_bom = original_bytes.startswith(b"\xef\xbb\xbf")
@@ -299,11 +322,21 @@ def main() -> int:
         ending = "\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""
         body = line[:-len(ending)] if ending else line
         match = key_pattern.match(body)
-        if match and match.group(1).strip() in title_updates:
-            title_key = match.group(1).strip()
+        if match:
+            entry_key = match.group(1).strip()
             key, suffix, value = match.group(1), match.group(2) or "", match.group(3)
+
+            # Limpia primero cualquier anotación generada con un catálogo
+            # anterior. LIVE y PTU no comparten exactamente los mismos
+            # contratos y una etiqueta antigua no debe sobrevivir por el mero
+            # hecho de que su título ya no exista en la rama actual.
             while TITLE_MARKER_RE.match(value):
                 value = TITLE_MARKER_RE.sub("", value, count=1)
+            if REWARD_BLOCK_RE.search(value):
+                value = REWARD_BLOCK_RE.split(value, 1)[0].rstrip()
+
+        if match and entry_key in title_updates:
+            title_key = match.group(1).strip()
             tags = title_updates[title_key]
             prefix = " ".join(f"<EM4>{tag}</EM4>" for tag in tags)
             localized_value = (prefix + " " + value.rstrip()).lstrip()
@@ -313,12 +346,12 @@ def main() -> int:
             possible_bp_titles += int("[BP?]" in tags)
             rep_titles += int(any(tag.startswith("[REP ") for tag in tags))
         elif match and match.group(1).strip() in managed_description_keys:
-            key, suffix, value = match.group(1), match.group(2) or "", match.group(3)
-            value = REWARD_BLOCK_RE.split(value, 1)[0].rstrip()
             description_key = match.group(1).strip()
             if description_key in updates:
                 value += r"\n\n" + updates[description_key]
                 written += 1
+            result.append(key + suffix + "=" + value + ending)
+        elif match:
             result.append(key + suffix + "=" + value + ending)
         else:
             result.append(line)

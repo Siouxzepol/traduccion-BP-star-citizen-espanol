@@ -96,11 +96,21 @@ def main() -> int:
         generator_record = load_record(source)
         for contract, generator, generator_params, source_file in walk_contracts(generator_record, source_file=source.name):
             overrides = strings_for(contract.get("paramOverrides", {}))
-            title = overrides.get("Title") or overrides.get("title")
+            generator_overrides = strings_for(generator_params or {})
+            title = (
+                overrides.get("Title")
+                or overrides.get("title")
+                or generator_overrides.get("Title")
+                or generator_overrides.get("title")
+            )
             results = contract.get("contractResults", {}).get("contractResults", [])
             reputation = []
             blueprints = []
             for result in results:
+                # Algunos parches conservan huecos nulos en la lista de
+                # resultados. No representan una recompensa y deben omitirse.
+                if not isinstance(result, dict):
+                    continue
                 mask = result.get("missionResults") or []
                 if not (mask and mask[0]):
                     continue
@@ -164,7 +174,7 @@ def main() -> int:
             if identity in seen:
                 continue
             seen.add(identity)
-            giver = overrides.get("Contractor") or strings_for(generator_params or {}).get("Contractor")
+            giver = overrides.get("Contractor") or generator_overrides.get("Contractor")
             missions.append({
                 "contrato_id": contract.get("debugName"),
                 "titulo_loc_id": title,
@@ -183,6 +193,7 @@ def main() -> int:
     out.write_text(json.dumps({
         "fuente": "DataCore extraído de la instalación local de Star Citizen",
         "formato": "StarBreaker JSON",
+        "version_origen": root.parent.name,
         "nota": "Datos de diseño del juego. La presencia en un pool no significa que todos sus planos se entreguen en cada contrato; puede ser una selección aleatoria.",
         "total_contratos": len(missions),
         "contratos": missions,

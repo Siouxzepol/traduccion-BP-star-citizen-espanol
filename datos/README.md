@@ -1,6 +1,6 @@
 # Catálogo de recompensas de contratos
 
-`misiones_reputacion_planos.json` recoge los contratos que tienen configurada reputación o una recompensa de planos en el DataCore analizado. Los títulos y contratistas se incluyen en español e inglés cuando existe una cadena localizada; los identificadores originales se conservan para poder contrastarlos con el juego. El script `../herramientas/integrar_recompensas_misiones.py` añade `[BP]` y `[REP n]` a los títulos de misión cuando la recompensa indicada es común a todas las variantes que comparten el título. También añade recompensas a ciertas descripciones cuando el identificador del título se puede vincular a una descripción y todos los contratos que comparten esa clave tienen las mismas recompensas. Las claves ambiguas se omiten para no mostrar información incorrecta.
+`misiones_reputacion_planos.json` recoge los contratos de PTU 5.0.203.36261 y `misiones_reputacion_planos_live.json` los de LIVE 4.10.201.48085. Los catálogos están separados porque ambas ramas ya no comparten exactamente los contratos ni sus recompensas. Los títulos y contratistas se incluyen en español e inglés cuando existe una cadena localizada; los identificadores originales se conservan para poder contrastarlos con el juego. El script `../herramientas/integrar_recompensas_misiones.py` añade `[BP]` y `[REP n]` a los títulos de misión cuando la recompensa indicada es común a todas las variantes que comparten el título. También añade recompensas a ciertas descripciones cuando el identificador del título se puede vincular a una descripción y todos los contratos que comparten esa clave tienen las mismas recompensas. Las claves ambiguas se omiten para no mostrar información incorrecta.
 
 `componentes_nave.json` contiene componentes de nave con nombre localizado, categoría, tamaño, grado, masa y los flujos de recursos que declara el juego (por ejemplo, consumo eléctrico o producción de refrigerante, escudos o energía).
 
@@ -16,10 +16,13 @@
 El script de `../herramientas/extraer_datos_misiones.py` recibe el directorio JSON de DataCore extraído, además de los `global.ini` inglés y español:
 
 ```powershell
-python herramientas/extraer_datos_misiones.py <DataCore-json> <english/global.ini> <publicacion/global.ini> datos/misiones_reputacion_planos.json
+python herramientas/extraer_datos_misiones.py <DataCore-json-PTU> <english/global.ini> <publicacion/global.ini> datos/misiones_reputacion_planos.json
+python herramientas/extraer_datos_misiones.py <DataCore-json-LIVE> <english/global.ini> <publicacion/global-live.ini> datos/misiones_reputacion_planos_live.json
 python herramientas/integrar_recompensas_misiones.py datos/misiones_reputacion_planos.json publicacion/global.ini <english/global.ini> datos/componentes_nave.json
+python herramientas/integrar_recompensas_misiones.py datos/misiones_reputacion_planos_live.json publicacion/global-live.ini <english/global.ini> datos/componentes_nave.json
 python herramientas/extraer_datos_componentes.py <DataCore-json> <english/global.ini> <publicacion/global.ini> datos/componentes_nave.json
 python herramientas/verificar_recompensas_misiones.py datos/misiones_reputacion_planos.json publicacion/global.ini <english/global.ini> datos/componentes_nave.json
+python herramientas/verificar_recompensas_misiones.py datos/misiones_reputacion_planos_live.json publicacion/global-live.ini <english/global.ini> datos/componentes_nave.json
 ```
 
 La verificación rechaza opciones vacías, BP repetidos, identificadores incoherentes, nombres traducidos, etiquetas `[BP]`/`[REP n]` obsoletas y bloques de reputación que no coincidan con el catálogo.

@@ -17,6 +17,8 @@ import integrar_recompensas_misiones as rewards
 
 
 MARKER_RE = re.compile(r"^<EM\d+>(\[(?:BP\??|REP\s+[^\]]+)\])</EM\d+>\s*")
+MISSION_MACRO_RE = re.compile(r"~mission\([^)]*\)")
+DIRECT_IMPERATIVE_RE = re.compile(r"\b(?:Vaya|Vayan)\s+(?:a|al|y)\b")
 SPANISH_BP_WORDS_RE = re.compile(
     r"\b(?:brazales|coraza|perneras|casco|equipo de|láser|minero|minera|"
     r"cargador|bater[ií]a|herramienta|arboleda|magnetita|mediana|pesada|ligera|"
@@ -55,11 +57,14 @@ def main() -> int:
     contracts_with_blueprints = 0
     fallback_items: set[str] = set()
     visible_name_collisions = 0
+    contracts_without_usable_title = 0
 
     for contract in contracts:
-        title = (contract.get("titulo_loc_id") or "").lstrip("@").strip()
-        if title and title != "LOC_UNINITIALIZED":
+        title = rewards.usable_title_key(contract.get("titulo_loc_id"))
+        if title:
             groups[title].append(contract)
+        else:
+            contracts_without_usable_title += 1
 
         reputation = contract.get("reputacion", [])
         rep_identities = [
@@ -124,6 +129,7 @@ def main() -> int:
     ambiguous_descriptions = 0
     definite_bp_groups = 0
     possible_bp_groups = 0
+    expected_description_keys: set[str] = set()
     for title_key, variants in groups.items():
         expected_tags = rewards.title_reward_tags(variants)
         if "[BP]" in expected_tags:
@@ -146,6 +152,14 @@ def main() -> int:
         if not description_key:
             continue
         value = strings[description_key]
+        if description_key in english:
+            missing_macros = Counter(MISSION_MACRO_RE.findall(english[description_key])) - Counter(
+                MISSION_MACRO_RE.findall(value)
+            )
+            if missing_macros:
+                errors.append(
+                    f"Macros de misión ausentes en {description_key}: {dict(missing_macros)}"
+                )
         signatures = {rewards.reward_signature(contract) for contract in variants}
         if len(signatures) != 1:
             ambiguous_descriptions += 1
@@ -154,9 +168,19 @@ def main() -> int:
             continue
         expected = rewards.reward_text(variants[0], strings, english, components)
         expected_suffix = r"\n\n" + expected
+        expected_description_keys.add(description_key)
         checked_descriptions += 1
         if not value.endswith(expected_suffix):
             errors.append(f"Bloque de recompensas incorrecto o ausente: {description_key}")
+
+    # Detecta restos generados desde otra rama o desde un catálogo anterior.
+    for key, value in strings.items():
+        if DIRECT_IMPERATIVE_RE.search(value):
+            errors.append(f"Imperativo no tuteado en {key}: {DIRECT_IMPERATIVE_RE.search(value).group(0)}")
+        if markers(value) and key not in groups:
+            errors.append(f"Etiquetas obsoletas en un título ajeno al catálogo: {key}")
+        if rewards.REWARD_BLOCK_RE.search(value) and key not in expected_description_keys:
+            errors.append(f"Bloque de recompensas obsoleto fuera del catálogo actual: {key}")
 
     if fallback_items:
         warnings.append(
@@ -166,6 +190,11 @@ def main() -> int:
     if visible_name_collisions:
         warnings.append(
             f"Se colapsaron {visible_name_collisions} repeticiones de nombres oficiales dentro de sus grupos."
+        )
+    if contracts_without_usable_title:
+        warnings.append(
+            f"{contracts_without_usable_title} contratos del DataCore no publican un título localizable; "
+            "sus recompensas se validaron, pero el juego no ofrece una clave visible que pueda etiquetarse."
         )
 
     print(f"Contratos revisados: {len(contracts)}")

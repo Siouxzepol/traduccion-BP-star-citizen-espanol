@@ -4,9 +4,9 @@ Traducción comunitaria no oficial para Star Citizen. El mismo paquete incluye l
 
 ## Compatibilidad y versión de la traducción
 
-**LIVE 4.10.3 · PTU 5.0 · Traducción: v1.0.55** — Actualizado el 25/11/2026. [Descargar el parche](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest/download/Traduccion_SC_es-ES_LIVE.zip).
+**LIVE 4.10.3 · PTU 5.0 · Traducción: v1.0.56** — Actualizado el 03/12/2026. [Descargar el parche](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest/download/Traduccion_SC_es-ES_LIVE.zip).
 
-LIVE y PTU ya no comparten exactamente el mismo catálogo: el ZIP instala una variante comprobada para cada rama. El archivo [`global-live.ini`](global-live.ini) corresponde a LIVE 4.10.201.48085 y [`global.ini`](global.ini) a PTU 5.0.202.10025.
+LIVE y PTU ya no comparten exactamente el mismo catálogo: el ZIP instala una variante comprobada para cada rama. El archivo [`global-live.ini`](global-live.ini) corresponde a LIVE 4.10.201.48085 y [`global.ini`](global.ini) a PTU 5.0.203.36261.
 
 La profesión `salvage` se denomina **chatarrería**; el proceso y sus herramientas usan **desguace**, y el material recuperado se denomina **chatarra** cuando corresponde. Las habitaciones, puertas, ascensores, cubiertas y demás interacciones interiores de las naves se muestran en español. Los puertos de atraque se abrevian como **Puerto Dock 01–20** para evitar recortes en sus paneles estrechos. Solo el HUD, los MFD y los mandos compactos visibles mientras se pilota se conservan en inglés.
 
@@ -46,7 +46,7 @@ Las actualizaciones del juego pueden sobrescribir el archivo o añadir cadenas n
 
 ## Datos de misiones
 
-Los títulos de misión incluyen `[BP]` si todas las variantes identificadas ofrecen planos y `[REP n]` si todas comparten la misma recompensa de reputación de facción. Las descripciones de ciertas misiones incluyen más detalles de sus recompensas. Los planos de un grupo pueden ser aleatorios; no se garantiza que se entreguen todos. El [catálogo completo de recompensas por contrato](datos/misiones_reputacion_planos.json) y el [catálogo de componentes de nave](datos/componentes_nave.json) sirven también como referencias complementarias. Consulta [cómo leer y actualizar los catálogos](datos/README.md).
+Los títulos de misión incluyen `[BP]` si todas las variantes identificadas ofrecen planos y `[REP n]` si todas comparten la misma recompensa de reputación de facción. Las descripciones de ciertas misiones incluyen más detalles de sus recompensas. Los planos de un grupo pueden ser aleatorios; no se garantiza que se entreguen todos. Los catálogos independientes de [PTU](datos/misiones_reputacion_planos.json) y [LIVE](datos/misiones_reputacion_planos_live.json), junto con el [catálogo de componentes de nave](datos/componentes_nave.json), sirven también como referencias complementarias. Consulta [cómo leer y actualizar los catálogos](datos/README.md).
 
 ## Comprobación de minerales
 
