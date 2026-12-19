@@ -4,9 +4,9 @@ Traducción comunitaria no oficial para Star Citizen. El mismo paquete incluye l
 
 ## Compatibilidad y versión de la traducción
 
-**LIVE 4.10.3 · PTU 5.0 · Traducción: v1.0.56** — Actualizado el 03/12/2026. [Descargar el parche](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest/download/Traduccion_SC_es-ES_LIVE.zip).
+**LIVE 5.0 · PTU 5.0 · Traducción: v1.0.57** — Actualizado el 19/12/2026. [Último paquete publicado](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest).
 
-LIVE y PTU ya no comparten exactamente el mismo catálogo: el ZIP instala una variante comprobada para cada rama. El archivo [`global-live.ini`](global-live.ini) corresponde a LIVE 4.10.201.48085 y [`global.ini`](global.ini) a PTU 5.0.203.36261.
+El archivo [global-live.ini](global-live.ini) corresponde a LIVE 5.0.205.33738 y [global.ini](global.ini) a PTU 5.0.205.26720. Ambas versiones comparten el mismo catálogo de textos en inglés.
 
 La profesión `salvage` se denomina **chatarrería**; el proceso y sus herramientas usan **desguace**, y el material recuperado se denomina **chatarra** cuando corresponde. Las habitaciones, puertas, ascensores, cubiertas y demás interacciones interiores de las naves se muestran en español. Los puertos de atraque se abrevian como **Puerto Dock 01–20** para evitar recortes en sus paneles estrechos. Solo el HUD, los MFD y los mandos compactos visibles mientras se pilota se conservan en inglés.
 
