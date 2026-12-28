@@ -97,7 +97,7 @@ def compare_with_english(
         spanish_line, spanish_value = spanish[key]
         _, english_value = english[key]
 
-        if english_value and not spanish_value:
+        if english_value.strip() and not spanish_value.strip():
             errors.append(
                 f"{spanish_name}:{spanish_line}: {key} está vacía, pero el inglés contiene texto"
             )

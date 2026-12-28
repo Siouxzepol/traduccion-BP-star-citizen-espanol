@@ -4,7 +4,7 @@ Traducción comunitaria no oficial para Star Citizen. El mismo paquete incluye l
 
 ## Compatibilidad y versión de la traducción
 
-**LIVE 5.0 · PTU 5.0 · Traducción: v1.0.57** — Actualizado el 19/12/2026. [Último paquete publicado](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest).
+**LIVE 5.0 · PTU 5.0 · Traducción: v1.0.58** — Actualizado el 28/12/2026. [Último paquete publicado](https://github.com/Siouxzepol/traduccion-BP-star-citizen-espanol/releases/latest).
 
 El archivo [global-live.ini](global-live.ini) corresponde a LIVE 5.0.205.33738 y [global.ini](global.ini) a PTU 5.0.205.26720. Ambas versiones comparten el mismo catálogo de textos en inglés.
 
